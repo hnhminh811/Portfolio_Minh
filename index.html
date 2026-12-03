@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HNHMINH | Video Editor & Visual Storyteller</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#f5f5f7',       /* Nền xám trắng chuẩn Apple */
+                            card: '#ffffff',       /* Thẻ card trắng tinh */
+                            surface: '#fbfbfd',    /* Nền phụ siêu nhẹ */
+                            border: '#e5e5ea',     /* Viền xám mảnh tinh tế */
+                            accent: '#0071e3',     /* Xanh Apple Blue */
+                            glow: '#0071e3'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glow Effect kiểu Apple */
+        .ambient-glow {
+            background: radial-gradient(circle at 50% 12%, rgba(0, 113, 227, 0.08) 0%, rgba(245, 245, 247, 0) 65%);
+        }
+
+        /* Glassmorphism Navigation kiểu Apple */
+        .nav-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.82);
+        }
+
+        /* Custom Scrollbar Apple style */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f5f5f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d2d2d7;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #86868b;
+        }
+
+        /* Aspect ratio 16:9 */
+        .aspect-video-box {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+        }
+        .aspect-video-box iframe,
+        .aspect-video-box video,
+        .aspect-video-box img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Hiệu ứng cuộn vô tận (Infinite Marquee) */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee 25s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+        /* Hiệu ứng Scroll Reveal mượt chuẩn Apple */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="selection:bg-brand-accent selection:text-white">
+
+    <!-- Ambient background gradient -->
+    <div class="fixed inset-0 ambient-glow pointer-events-none z-0"></div>
+
+    <!-- Navigation Header -->
+    <header class="fixed top-0 left-0 right-0 z-40 nav-blur border-b border-brand-border/80 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="#" class="group flex items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-accent animate-pulse"></span>
+                <div class="flex flex-col">
+                    <span class="font-extrabold tracking-widest text-lg text-[#1d1d1f] group-hover:text-brand-accent transition-colors">HNHMINH</span>
+                    <span class="text-[10px] tracking-widest text-[#86868b] uppercase font-semibold">SOLO CREATOR</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Links -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-[#515154]">
+                <a href="#showreel" class="hover:text-black transition-colors">Showreel</a>
+                <a href="#projects" class="hover:text-black transition-colors">Dự án</a>
+                <a href="#about" class="hover:text-black transition-colors">Về Minh</a>
+                <a href="#workflow" class="hover:text-black transition-colors">Quy trình</a>
+            </nav>
+
+            <!-- CTA button -->
+            <div class="flex items-center gap-4">
+                <a href="#contact" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#0071e3] text-white hover:bg-[#0077ed] transition-all shadow-sm active:scale-95">
+                    Hợp tác ngay
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 pt-24 pb-24 max-w-6xl mx-auto px-6 space-y-16">
+        
+        <!-- Hero Section -->
+        <section class="text-center max-w-5xl mx-auto pt-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-brand-border text-xs text-brand-accent font-semibold mb-6 shadow-sm">
+                <i class="fa-solid fa-circle-play text-[10px]"></i> Sẵn sàng nhận dự án mới (Freelance / Remote)
+            </div>
+            
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#1d1d1f] mb-6 leading-tight">
+                <span class="block">Biến ý tưởng thương hiệu thành</span>
+                <span class="block pb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-sky-500">thước phim & khung hình giá trị</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-[#6e6e73] font-normal leading-relaxed max-w-4xl mx-auto mb-8">
+                <span class="sm:block">Xin chào, mình là Huỳnh Hoàng Minh — Hơn 3 năm sản xuất ấn phẩm social,</span>
+                <span class="sm:block">đồng hành cùng các nhãn hàng tạo ra những thước phim thương mại mang lại giá trị thật.</span>
+            </p>
+
+            <!-- Quick Metrics (Sevora x Apple Style) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-2">
+                <!-- Card 1: Kinh nghiệm -->
+                <div class="p-6 rounded-2xl bg-white border border-brand-border shadow-sm text-center hover:shadow-md hover:border-slate-300 transition-all">
+                    <div class="text-3xl lg:text-4xl font-extrabold text-[#1d1d1f] tracking-tight mb-1">
+                        <span class="counter-number" data-target="3">0</span><span class="text-brand-accent">+</span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-[#86868b] font-medium">Năm kinh nghiệm</div>
+                </div>
+
+                <!-- Card 2: Dự án -->
+                <div class="p-6 rounded-2xl bg-white border border-brand-border shadow-sm text-center hover:shadow-md hover:border-slate-300 transition-all">
+                    <div class="text-3xl lg:text-4xl font-extrabold text-[#1d1d1f] tracking-tight mb-1">
+                        <span class="counter-number" data-target="200">0</span><span class="text-brand-accent">+</span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-[#86868b] font-medium">Video & Ấn phẩm</div>
+                </div>
+
+                <!-- Card 3: Cam kết -->
+                <div class="p-6 rounded-2xl bg-white border border-brand-border shadow-sm text-center hover:shadow-md hover:border-slate-300 transition-all">
+                    <div class="text-3xl lg:text-4xl font-extrabold text-[#1d1d1f] tracking-tight mb-1">
+                        <span class="counter-number" data-target="99">0</span><span class="text-brand-accent">%</span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-[#86868b] font-medium">Đúng hẹn & Chất lượng</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trusted Brands / Collaborations Section -->
+        <div class="max-w-5xl mx-auto -mt-12 pt-0 pb-2">
+            <p class="text-center text-xs font-bold uppercase tracking-widest text-[#6e6e73] mb-1">
+                Đồng hành cùng các thương hiệu & đối tác
+            </p>
+
+            <!-- Marquee Container có Fade Mask 2 bên mép -->
+            <div class="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
+                <div class="animate-marquee flex items-center gap-12 sm:gap-16 py-3">
+                    <!-- === VÒNG 1: 5 LOGO THƯƠNG HIỆU KÈM LINK FACEBOOK === -->
+                    <a href="https://www.facebook.com/VietnamRoborock" target="_blank" rel="noopener" title="Roborock Vietnam" class="shrink-0">
+                        <img src="Brandlogo/RBR_logo.png" alt="Roborock" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <a href="https://www.facebook.com/cosori.vietnam" target="_blank" rel="noopener" title="Cosori Vietnam" class="shrink-0">
+                        <img src="Brandlogo/COSORI_logo.png" alt="Cosori" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <a href="https://www.facebook.com/anjiervietnamofficial" target="_blank" rel="noopener" title="Anjier Vietnam" class="shrink-0">
+                        <img src="Brandlogo/ANJIER_logo.png" alt="Anjier" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <a href="https://www.facebook.com/LevoitVietnamOfficial" target="_blank" rel="noopener" title="Levoit Vietnam" class="shrink-0">
+                        <img src="Brandlogo/LEVOIT_logo.png" alt="Levoit" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <a href="https://www.facebook.com/breovietnamofficial" target="_blank" rel="noopener" title="Breo Vietnam" class="shrink-0">
+                        <img src="Brandlogo/BREO_logo.png" alt="Breo" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <!-- === VÒNG 2: NHÂN ĐÔI ĐỂ CHẠY VÔ TẬN LIỀN MẠCH === -->
+                    <a href="https://www.facebook.com/VietnamRoborock" target="_blank" rel="noopener" title="Roborock Vietnam" class="shrink-0">
+                        <img src="Brandlogo/RBR_logo.png" alt="Roborock" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <a href="https://www.facebook.com/cosori.vietnam" target="_blank" rel="noopener" title="Cosori Vietnam" class="shrink-0">
+                        <img src="Brandlogo/COSORI_logo.png" alt="Cosori" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <a href="https://www.facebook.com/anjiervietnamofficial" target="_blank" rel="noopener" title="Anjier Vietnam" class="shrink-0">
+                        <img src="Brandlogo/ANJIER_logo.png" alt="Anjier" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <a href="https://www.facebook.com/LevoitVietnamOfficial" target="_blank" rel="noopener" title="Levoit Vietnam" class="shrink-0">
+                        <img src="Brandlogo/LEVOIT_logo.png" alt="Levoit" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+
+                    <a href="https://www.facebook.com/breovietnamofficial" target="_blank" rel="noopener" title="Breo Vietnam" class="shrink-0">
+                        <img src="Brandlogo/BREO_logo.png" alt="Breo" class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply grayscale opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                    </a>
+                </div>                        
+            </div>
+        </div>
+        
+        <!-- Showreel Section -->
+        <section id="showreel" class="scroll-mt-28">
+            <div class="relative group rounded-3xl overflow-hidden border border-brand-border bg-white shadow-xl shadow-slate-200/50">
+                <div class="p-4 sm:p-5 flex items-center justify-between border-b border-brand-border bg-[#fafafc]">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-[#ff5f56]"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#ffbd2e]"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#27c93f]"></span>
+                        <span class="text-xs tracking-wider uppercase font-semibold text-[#86868b] ml-2">My Showreel</span>
+                    </div>
+                    <span class="text-xs text-[#86868b] flex items-center gap-1.5 font-medium">
+                        <i class="fa-solid fa-expand text-[11px]"></i> 4K UHD
+                    </span>
+                </div>
+                
+                <!-- 16:9 Video Embed Player -->
+                <div class="aspect-video-box bg-black">
+                    <video controls autoplay muted loop playsinline class="w-full h-full object-cover">
+                        <source src="Testvidyoutube.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section (Tách bạch Video Production vs Photography) -->
+        <section id="projects" class="scroll-mt-28 space-y-8">
+            <!-- Header & Bộ chuyển đổi mảng chính (Segmented Control) -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-4 border-b border-brand-border">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#1d1d1f] tracking-tight">Dự án tiêu biểu</h2>
+                    <p class="text-sm text-[#86868b] mt-1">Khám phá các sản phẩm thực tế ở hai mảng Sản xuất Video và Nhiếp ảnh</p>
+                </div>
+
+                <!-- Tầng 1: Nút gạt chuyển đổi Video / Photo -->
+                <div class="inline-flex p-1 rounded-full bg-slate-200/80 border border-brand-border self-start md:self-auto" id="media-type-switcher">
+                    <button data-media="video" class="media-tab active px-6 py-2 rounded-full text-xs font-bold bg-white text-[#1d1d1f] shadow-sm transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-film text-brand-accent"></i> Video Production
+                    </button>
+                    <button data-media="photo" class="media-tab px-6 py-2 rounded-full text-xs font-bold text-[#6e6e73] hover:text-[#1d1d1f] transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-camera"></i> Photography
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tầng 2A: Danh mục con của VIDEO -->
+            <div class="flex flex-wrap gap-2 text-xs font-medium" id="video-filters">
+                <button data-filter="all" class="filter-btn active px-4 py-1.5 rounded-full bg-[#1d1d1f] text-white font-semibold transition-all shadow-sm">Tất cả Video</button>
+                <button data-filter="commercial" class="filter-btn px-4 py-1.5 rounded-full bg-white text-[#515154] hover:text-black border border-brand-border transition-all">Commercial</button>
+                <button data-filter="infotainment" class="filter-btn px-4 py-1.5 rounded-full bg-white text-[#515154] hover:text-black border border-brand-border transition-all">Visual Essay</button>
+                <button data-filter="shortform" class="filter-btn px-4 py-1.5 rounded-full bg-white text-[#515154] hover:text-black border border-brand-border transition-all">Short-Form / Reels</button>
+                <button data-filter="longform" class="filter-btn px-4 py-1.5 rounded-full bg-white text-[#515154] hover:text-black border border-brand-border transition-all">Long-form</button>
+            </div>
+
+            <!-- Tầng 2B: Danh mục con của PHOTO (Mặc định ẩn, hiện khi bấm sang Photography) -->
+            <div class="hidden flex-wrap gap-2 text-xs font-medium" id="photo-filters">
+                <button data-filter="all" class="filter-btn active px-4 py-1.5 rounded-full bg-[#1d1d1f] text-white font-semibold transition-all shadow-sm">Tất cả Ảnh</button>
+                <button data-filter="product" class="filter-btn px-4 py-1.5 rounded-full bg-white text-[#515154] hover:text-black border border-brand-border transition-all">Product / Thương mại</button>
+                <button data-filter="event" class="filter-btn px-4 py-1.5 rounded-full bg-white text-[#515154] hover:text-black border border-brand-border transition-all">Event / Sự kiện</button>
+                <button data-filter="portrait" class="filter-btn px-4 py-1.5 rounded-full bg-white text-[#515154] hover:text-black border border-brand-border transition-all">Portrait / Lifestyle</button>
+            </div>
+
+            <!-- Project Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+
+                <!-- === VIDEO 1: ROBOROCK F25 ULTRA VS F25 ACE PRO === -->
+                <div class="project-card group rounded-2xl overflow-hidden bg-white border border-brand-border hover:border-slate-300 hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col"
+                     data-media="video"
+                     data-category="longform"
+                     data-title="So sánh Roborock F25 Ultra và F25 ACE Pro"
+                     data-client="Roborock Vietnam"
+                     data-role="Video Editor & HOST/VJ"
+                     data-tools="Premiere Pro, After Effects"
+                     data-video="https://www.youtube-nocookie.com/embed/U6QZdggqlOQ"
+                     data-desc="Video phân tích và so sánh trực quan 2 mẫu máy hút bụi lau sàn chủ lực của Roborock (F25 Ultra và F25 ACE Pro) về cơ chế làm sạch hơi nước nóng, bọt mịn và quy trình tự vệ sinh con lăn.">
+                    <div class="relative overflow-hidden aspect-video bg-slate-100">
+                        <img src="https://img.youtube.com/vi/U6QZdggqlOQ/maxresdefault.jpg" 
+                             alt="So sánh Roborock F25 Ultra và F25 ACE Pro" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                            <span class="w-12 h-12 rounded-full bg-white/95 text-black flex items-center justify-center text-sm shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play ml-0.5 text-brand-accent"></i>
+                            </span>
+                        </div>
+                        <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-black/75 text-white">03:35</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-[11px] font-semibold text-brand-accent uppercase tracking-wider mb-2">
+                                <span>Long-Form</span>
+                                <span>•</span>
+                                <span class="text-[#86868b]">YouTube</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-[#1d1d1f] group-hover:text-brand-accent transition-colors">So sánh Roborock F25 Ultra & F25 ACE Pro</h3>
+                            <p class="text-xs text-[#6e6e73] mt-2 line-clamp-2 leading-relaxed">Biên dựng video đánh giá, so sánh tính năng thực tế kết hợp đồ họa minh họa trực quan cho kênh chính thức Roborock Vietnam.</p>
+                        </div>
+                        <div class="pt-4 mt-4 border-t border-brand-border flex items-center justify-between text-xs text-[#86868b]">
+                            <span>Thương hiệu: <strong class="text-[#1d1d1f]">Roborock Vietnam</strong></span>
+                            <span class="text-brand-accent font-medium"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem chi tiết</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- === VIDEO 2: TOP 3 MÁY LỌC NƯỚC RO ANJIER === -->
+                <div class="project-card group rounded-2xl overflow-hidden bg-white border border-brand-border hover:border-slate-300 hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col"
+                     data-media="video"
+                     data-category="longform"
+                     data-title="Top 3 Máy Lọc Nước RO Đáng Mua Nhất Của ANJIER"
+                     data-client="ANJIER Vietnam"
+                     data-role="Video Editor & Motion Graphics"
+                     data-tools="Premiere Pro, After Effects"
+                     data-video="https://www.youtube-nocookie.com/embed/ozJ9bGT6SCc"
+                     data-desc="Video giới thiệu và đánh giá top 3 dòng máy lọc nước RO chủ lực của ANJIER, kết hợp infographic minh họa công nghệ lõi lọc trực quan.">
+                    <div class="relative overflow-hidden aspect-video bg-slate-100">
+                        <img src="https://img.youtube.com/vi/ozJ9bGT6SCc/maxresdefault.jpg" 
+                             alt="Top 3 Máy Lọc Nước RO ANJIER" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                            <span class="w-12 h-12 rounded-full bg-white/95 text-black flex items-center justify-center text-sm shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play ml-0.5 text-brand-accent"></i>
+                            </span>
+                        </div>
+                        <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-black/75 text-white">04:53</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-[11px] font-semibold text-brand-accent uppercase tracking-wider mb-2">
+                                <span>Long-Form</span>
+                                <span>•</span>
+                                <span class="text-[#86868b]">YouTube Brand</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-[#1d1d1f] group-hover:text-brand-accent transition-colors">Top 3 Máy Lọc Nước RO ANJIER</h3>
+                            <p class="text-xs text-[#6e6e73] mt-2 line-clamp-2 leading-relaxed">Sản xuất video đánh giá và minh họa cho 3 dòng máy T4, X3 và A7 SE trên kênh ANJIER Vietnam.</p>
+                        </div>
+                        <div class="pt-4 mt-4 border-t border-brand-border flex items-center justify-between text-xs text-[#86868b]">
+                            <span>Thương hiệu: <strong class="text-[#1d1d1f]">ANJIER Vietnam</strong></span>
+                            <span class="text-brand-accent font-medium"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem chi tiết</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- === VIDEO 3: GIỚI THIỆU DOANH NGHIỆP O-TECH VIETNAM === -->
+                <div class="project-card group rounded-2xl overflow-hidden bg-white border border-brand-border hover:border-slate-300 hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col"
+                     data-media="video"
+                     data-category="longform"
+                     data-title="O-Tech Vietnam | Hành Trình Bứt Phá Công Nghệ Thông Minh"
+                     data-client="O-Tech Vietnam"
+                     data-role="Video Editor & Motion Graphics"
+                     data-tools="Premiere Pro, After Effects"
+                     data-video="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fotechcareers%2Fvideos%2F2286632105234245%2F&show_text=false"
+                     data-desc="Video giới thiệu doanh nghiệp O-Tech Vietnam: Tái hiện hành trình phát triển từ một startup đến đơn vị tiên phong phân phối các giải pháp công nghệ gia dụng thông minh hàng đầu tại Việt Nam.">
+                    <div class="relative overflow-hidden aspect-video bg-slate-100">
+                        <img src="OTech_ThumbnailVideo.png" 
+                             alt="Giới thiệu doanh nghiệp O-Tech Vietnam" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                            <span class="w-12 h-12 rounded-full bg-white/95 text-black flex items-center justify-center text-sm shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play ml-0.5 text-brand-accent"></i>
+                            </span>
+                        </div>
+                        <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-black/75 text-white">Company Profile</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-[11px] font-semibold text-brand-accent uppercase tracking-wider mb-2">
+                                <span>Long-Form</span>
+                                <span>•</span>
+                                <span class="text-[#86868b]">Corporate Video</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-[#1d1d1f] group-hover:text-brand-accent transition-colors">O-Tech Vietnam Introduction</h3>
+                            <p class="text-xs text-[#6e6e73] mt-2 line-clamp-2 leading-relaxed">Sản xuất video giới thiệu doanh nghiệp O-Tech Vietnam, khắc họa tầm nhìn và hành trình đưa công nghệ thông minh đến người Việt.</p>
+                        </div>
+                        <div class="pt-4 mt-4 border-t border-brand-border flex items-center justify-between text-xs text-[#86868b]">
+                            <span>Doanh nghiệp: <strong class="text-[#1d1d1f]">O-Tech Careers</strong></span>
+                            <span class="text-brand-accent font-medium"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem chi tiết</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- === PHOTO ALBUM 1: NÉT XUÂN ÁO DÀI === -->
+                <div class="project-card hidden group rounded-2xl overflow-hidden bg-white border border-brand-border hover:border-slate-300 hover:shadow-xl transition-all duration-300 cursor-pointer flex-col"
+                     data-media="photo"
+                     data-category="portrait"
+                     data-title="Nét Xuân Áo Dài"
+                     data-subtitle="Portrait • Outdoor Concept"
+                     data-album="Photo/ThuNguyet_photo/IMG_5365.JPG, Photo/ThuNguyet_photo/IMG_5360.JPG, Photo/ThuNguyet_photo/IMG_5370.JPG, Photo/ThuNguyet_photo/IMG_5374.JPG, Photo/ThuNguyet_photo/IMG_5376.JPG">
+                    <div class="relative overflow-hidden aspect-[4/5] bg-slate-100">
+                        <img src="Photo/ThuNguyet_photo/IMG_5365.JPG" 
+                             alt="Nét Xuân Áo Dài" 
+                             class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/70 backdrop-blur-md text-white flex items-center gap-1.5">
+                            <i class="fa-regular fa-images"></i> <span>5 ảnh</span>
+                        </span>
+                    </div>
+                    <div class="p-5 flex items-center justify-between gap-4">
+                        <div>
+                            <div class="text-[11px] font-semibold text-brand-accent uppercase tracking-wider mb-0.5">Portrait • Lifestyle</div>
+                            <h3 class="text-base font-bold text-[#1d1d1f] group-hover:text-brand-accent transition-colors">Nét Xuân Áo Dài</h3>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-brand-surface border border-brand-border flex items-center justify-center text-[#515154] group-hover:bg-brand-accent group-hover:text-white group-hover:border-brand-accent transition-colors shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- === PHOTO ALBUM 2: KỶ YẾU & TỐT NGHIỆP === -->
+                <div class="project-card hidden group rounded-2xl overflow-hidden bg-white border border-brand-border hover:border-slate-300 hover:shadow-xl transition-all duration-300 cursor-pointer flex-col"
+                     data-media="photo"
+                     data-category="portrait"
+                     data-title="Khoảnh Khắc Tốt Nghiệp"
+                     data-subtitle="Portrait • Graduation Concept"
+                     data-album="Photo/MaiThuong_photo/DSC03115.PNG, Photo/MaiThuong_photo/DSC03118.PNG, Photo/MaiThuong_photo/DSC03316.PNG, Photo/MaiThuong_photo/DSC03435.PNG, Photo/MaiThuong_photo/DSC03504.PNG, Photo/MaiThuong_photo/DSC03516.PNG">
+                    <div class="relative overflow-hidden aspect-[4/5] bg-slate-100">
+                        <img src="Photo/MaiThuong_photo/DSC03115.PNG" 
+                             alt="Khoảnh Khắc Tốt Nghiệp" 
+                             class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/70 backdrop-blur-md text-white flex items-center gap-1.5">
+                            <i class="fa-regular fa-images"></i> <span>6 ảnh</span>
+                        </span>
+                    </div>
+                    <div class="p-5 flex items-center justify-between gap-4">
+                        <div>
+                            <div class="text-[11px] font-semibold text-brand-accent uppercase tracking-wider mb-0.5">Portrait • Graduation</div>
+                            <h3 class="text-base font-bold text-[#1d1d1f] group-hover:text-brand-accent transition-colors">Khoảnh Khắc Tốt Nghiệp</h3>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-brand-surface border border-brand-border flex items-center justify-center text-[#515154] group-hover:bg-brand-accent group-hover:text-white group-hover:border-brand-accent transition-colors shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- === PHOTO ALBUM 3: KHÔNG GIAN NHÀ HÀNG KANGHOUSE === -->
+                <div class="project-card hidden group rounded-2xl overflow-hidden bg-white border border-brand-border hover:border-slate-300 hover:shadow-xl transition-all duration-300 cursor-pointer flex-col"
+                     data-media="photo"
+                     data-category="product"
+                     data-title="KANGHOUSE | Không Gian Ẩm Thực Trung Hoa"
+                     data-subtitle="Commercial • F&B Interior Photography"
+                     data-album="Photo/KANGHOUSE_photo/SPACE_KH 3.png, Photo/KANGHOUSE_photo/SPACE_KH 1.png, Photo/KANGHOUSE_photo/SPACE_KH 2.png, Photo/KANGHOUSE_photo/SPACE_KH 4 .png, Photo/KANGHOUSE_photo/SPACE_KH 5.png, Photo/KANGHOUSE_photo/SPACE_KH 6.png, Photo/KANGHOUSE_photo/SPACE_KH 7.png, Photo/KANGHOUSE_photo/SPACE_KH 8.png, Photo/KANGHOUSE_photo/SPACE_KH 9.png, Photo/KANGHOUSE_photo/SPACE_KH 10.png, Photo/KANGHOUSE_photo/SPACE_KH 11.png, Photo/KANGHOUSE_photo/SPACE_KH 12.png, Photo/KANGHOUSE_photo/SPACE_KH 13.png, Photo/KANGHOUSE_photo/SPACE_KH 14.png">
+                    <div class="relative overflow-hidden aspect-[4/3] bg-slate-100">
+                        <img src="Photo/KANGHOUSE_photo/SPACE_KH 3.png" 
+                             alt="Không gian nhà hàng Trung Hoa KANGHOUSE" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/70 backdrop-blur-md text-white flex items-center gap-1.5">
+                            <i class="fa-regular fa-images"></i> <span>14 ảnh</span>
+                        </span>
+                    </div>
+                    <div class="p-5 flex items-center justify-between gap-4">
+                        <div>
+                            <div class="text-[11px] font-semibold text-brand-accent uppercase tracking-wider mb-0.5">Commercial • F&B Space</div>
+                            <h3 class="text-base font-bold text-[#1d1d1f] group-hover:text-brand-accent transition-colors">Không Gian Nhà Hàng KANGHOUSE</h3>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-brand-surface border border-brand-border flex items-center justify-center text-[#515154] group-hover:bg-brand-accent group-hover:text-white group-hover:border-brand-accent transition-colors shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- === PHOTO ALBUM 4: LỄ TỐT NGHIỆP (THU NGUYỆT) === -->
+                <div class="project-card hidden group rounded-2xl overflow-hidden bg-white border border-brand-border hover:border-slate-300 hover:shadow-xl transition-all duration-300 cursor-pointer flex-col"
+                     data-media="photo"
+                     data-category="portrait"
+                     data-title="Dấu Ấn Ngày Tốt Nghiệp"
+                     data-subtitle="Portrait • Graduation Outdoor"
+                     data-album="Photo/ThuNguyet_photo2/SOCIALPOST_MUN.png, Photo/ThuNguyet_photo2/KCX00326.jpg, Photo/ThuNguyet_photo2/KCX00355.png, Photo/ThuNguyet_photo2/KCX00910.png, Photo/ThuNguyet_photo2/KCX00482.jpg">
+                    <div class="relative overflow-hidden aspect-[4/5] bg-slate-100">
+                        <img src="Photo/ThuNguyet_photo2/SOCIALPOST_MUN.png" 
+                             alt="Dấu Ấn Ngày Tốt Nghiệp" 
+                             class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/70 backdrop-blur-md text-white flex items-center gap-1.5">
+                            <i class="fa-regular fa-images"></i> <span>5 ảnh</span>
+                        </span>
+                    </div>
+                    <div class="p-5 flex items-center justify-between gap-4">
+                        <div>
+                            <div class="text-[11px] font-semibold text-brand-accent uppercase tracking-wider mb-0.5">Portrait • Graduation</div>
+                            <h3 class="text-base font-bold text-[#1d1d1f] group-hover:text-brand-accent transition-colors">Dấu Ấn Ngày Tốt Nghiệp</h3>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-brand-surface border border-brand-border flex items-center justify-center text-[#515154] group-hover:bg-brand-accent group-hover:text-white group-hover:border-brand-accent transition-colors shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section (Hồ sơ năng lực & Avatar cá nhân) -->
+        <section id="about" class="scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            
+            <!-- Cột trái (5 cột): Thẻ Chân dung & Thông tin nhanh -->
+            <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl border border-brand-border shadow-sm flex flex-col items-center text-center justify-between">
+                <div class="w-full flex flex-col items-center">
+                    <!-- Khung Avatar tròn viền mảnh chuẩn Apple -->
+                    <div class="relative mb-5">
+                        <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-brand-surface shadow-md bg-slate-100">
+                            <img src="Photo/avatar_minh.jpg" 
+                                 alt="Huỳnh Hoàng Minh" 
+                                 class="w-full h-full object-cover scale-[1.25] translate-x-1.5">
+                        </div>
+                        <span class="absolute bottom-1.5 right-1.5 w-4 h-4 rounded-full bg-[#34c759] border-2 border-white" title="Sẵn sàng nhận dự án"></span>
+                    </div>
+
+                    <h3 class="text-xl font-extrabold text-[#1d1d1f] tracking-tight">Huỳnh Hoàng Minh</h3>
+                    <p class="text-xs font-semibold text-brand-accent mt-1">Video Editor • Visual Storyteller</p>
+                    <p class="text-xs text-[#86868b] mt-1 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-[11px]"></i> TP. Hồ Chí Minh, Việt Nam
+                    </p>
+
+                    <!-- 3 Tag chuyên môn lướt nhanh -->
+                    <div class="flex flex-wrap justify-center gap-1.5 mt-5">
+                        <span class="px-3 py-1 rounded-full bg-brand-surface border border-brand-border text-[11px] font-medium text-[#515154]">Social Video</span>
+                        <span class="px-3 py-1 rounded-full bg-brand-surface border border-brand-border text-[11px] font-medium text-[#515154]">Photography</span>
+                        <span class="px-3 py-1 rounded-full bg-brand-surface border border-brand-border text-[11px] font-medium text-[#515154]">Tư duy thương hiệu</span>
+                    </div>
+                </div>
+
+                <div class="w-full pt-6 mt-6 border-t border-brand-border">
+                    <a href="#contact" class="w-full py-2.5 px-4 rounded-full bg-[#1d1d1f] hover:bg-brand-accent text-white text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2">
+                        Trao đổi dự án với Minh <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cột phải (7 cột): Tuyên ngôn ngắn gọn & Công cụ chuyên môn -->
+            <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-brand-border shadow-sm flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-brand-accent">Hồ sơ năng lực</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1d1d1f] leading-snug">
+                        Hiểu bài toán kinh doanh,<br class="hidden sm:inline"> làm chủ từ ống kính đến bàn dựng.
+                    </h2>
+                    <p class="text-xs sm:text-sm text-[#6e6e73] leading-relaxed">
+                        Nền tảng <strong class="font-semibold text-[#1d1d1f]">Quản trị kinh doanh</strong> giúp mình nhìn sản phẩm dưới góc độ của người làm thương hiệu, còn xuất phát điểm <strong class="font-semibold text-[#1d1d1f]">Content Creator</strong> rèn cho mình sự linh hoạt từ khâu cầm máy đến hậu kỳ. Mình đề cao sự <strong class="font-semibold text-[#1d1d1f]">gọn gàng, chủ động và chất lượng</strong> trong từng dự án.
+                    </p>
+                </div>
+
+                <!-- Lưới công cụ tinh gọn -->
+                <div class="space-y-3 pt-4 border-t border-brand-border">
+                    <h3 class="text-[11px] font-bold text-[#86868b] uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-brand-accent"></i> Hệ sinh thái công cụ
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <!-- 1. Premiere Pro -->
+                        <div class="p-3 rounded-2xl bg-brand-surface border border-brand-border flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-[#00005B] flex items-center justify-center shrink-0 shadow-xs">
+                                <svg class="w-4 h-4 fill-[#9999FF]" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5.5 6.2h4.2c2.8 0 4.5 1.5 4.5 3.9 0 2.6-1.8 4.1-4.6 4.1H7.8v3.6H5.5V6.2zm2.3 6.1h1.7c1.4 0 2.3-.7 2.3-2 0-1.3-.9-2-2.3-2H7.8v4zm8.1-2.5h2v1.3c.5-.9 1.3-1.5 2.4-1.5.2 0 .4 0 .6.1v2.1c-.3-.1-.6-.1-.9-.1-1.2 0-1.9.7-1.9 2v4.1h-2.2V9.8z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-[#1d1d1f]">Premiere Pro</div>
+                                <div class="text-[10px] text-[#86868b]">Dựng & Hoàn thiện</div>
+                            </div>
+                        </div>
+
+                        <!-- 2. After Effects -->
+                        <div class="p-3 rounded-2xl bg-brand-surface border border-brand-border flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-[#00005B] flex items-center justify-center shrink-0 shadow-xs">
+                                <svg class="w-4 h-4 fill-[#9999FF]" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M8.6 6.2h2.5l3.8 11.6h-2.4l-.8-2.6H7.9l-.8 2.6H4.8L8.6 6.2zm-.1 7.1h2.7L9.9 8.7l-1.4 4.6zm11.2 1.9c-.5 1.7-2 2.8-4.1 2.8-2.6 0-4.3-1.7-4.3-4.3 0-2.6 1.7-4.3 4.2-4.3 2.5 0 4.1 1.6 4.1 4.1v.7h-6.1c.1 1.2.9 2 2.1 2 1 0 1.7-.4 2-1.2l2.1.2zm-6.1-2.3h3.9c-.1-1.1-.8-1.8-1.9-1.8-1.1 0-1.8.7-2 1.8z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-[#1d1d1f]">After Effects</div>
+                                <div class="text-[10px] text-[#86868b]">Motion & VFX</div>
+                            </div>
+                        </div>
+
+                        <!-- 3. CapCut -->
+                        <div class="p-3 rounded-2xl bg-brand-surface border border-brand-border flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-[#111111] flex items-center justify-center shrink-0 shadow-xs">
+                                <svg class="w-4 h-4 stroke-white fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 7l16 10M20 7L4 17"/>
+                                    <path d="M4 7v3M20 7v3M4 17v-3M20 17v-3"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-[#1d1d1f]">CapCut</div>
+                                <div class="text-[10px] text-[#86868b]">Short-form & Reels</div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Photoshop -->
+                        <div class="p-3 rounded-2xl bg-brand-surface border border-brand-border flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-[#001E36] flex items-center justify-center shrink-0 shadow-xs">
+                                <svg class="w-4 h-4 fill-[#31A8FF]" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5.4 6.2h4.2c2.8 0 4.5 1.5 4.5 3.9 0 2.6-1.8 4.1-4.6 4.1H7.7v3.6H5.4V6.2zm2.3 6.1h1.7c1.4 0 2.3-.7 2.3-2 0-1.3-.9-2-2.3-2H7.7v4zm7.4 3.1l1.9-.6c.3.9 1 1.4 2 1.4.9 0 1.5-.4 1.5-1 0-.6-.5-.9-1.6-1.1l-1.1-.2c-1.7-.4-2.5-1.2-2.5-2.5 0-1.6 1.4-2.7 3.4-2.7 1.9 0 3.2.9 3.6 2.3l-1.8.6c-.2-.7-.8-1.2-1.7-1.2-.8 0-1.4.4-1.4.9 0 .5.4.8 1.5 1l1.1.2c1.8.4 2.7 1.2 2.7 2.6 0 1.7-1.4 2.8-3.6 2.8-2.1 0-3.5-1-4-2.5z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-[#1d1d1f]">Photoshop</div>
+                                <div class="text-[10px] text-[#86868b]">Retouch & Thumbnail</div>
+                            </div>
+                        </div>
+
+                        <!-- 5. Lightroom -->
+                        <div class="p-3 rounded-2xl bg-brand-surface border border-brand-border flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-[#001E36] flex items-center justify-center shrink-0 shadow-xs">
+                                <svg class="w-4 h-4 fill-[#31A8FF]" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M6.2 6.2h2.3v9.6h5.1v2H6.2V6.2zm9.3 3.6h2v1.3c.5-.9 1.3-1.5 2.4-1.5.2 0 .4 0 .6.1v2.1c-.3-.1-.6-.1-.9-.1-1.2 0-1.9.7-1.9 2v4.1h-2.2V9.8z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-[#1d1d1f]">Lightroom</div>
+                                <div class="text-[10px] text-[#86868b]">Chỉnh màu ảnh</div>
+                            </div>
+                        </div>
+
+                        <!-- 6. Canva -->
+                        <div class="p-3 rounded-2xl bg-brand-surface border border-brand-border flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#00C4CC] to-[#7D2AE8] flex items-center justify-center shrink-0 shadow-xs">
+                                <span class="text-white font-serif italic font-bold text-sm leading-none">C</span>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-[#1d1d1f]">Canva</div>
+                                <div class="text-[10px] text-[#86868b]">Social & Layout</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        
+        <!-- Process Section (Sevora x Apple Style) -->
+        <section id="workflow" class="scroll-mt-28 space-y-10">
+            <!-- Header của Section -->
+            <div class="text-center max-w-4xl mx-auto space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-brand-border text-xs text-brand-accent font-semibold shadow-sm">
+                    <i class="fa-solid fa-arrows-spin text-[12px]"></i> QUY TRÌNH HỢP TÁC
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1d1d1f]">
+                    Từ ý tưởng sơ khai đến sản phẩm hoàn thiện
+                </h2>
+                <p class="text-sm sm:text-base text-[#6e6e73] font-normal leading-relaxed">
+                    Quy trình 4 bước tinh gọn, đảm bảo đúng tiến độ và thể hiện trọn vẹn tinh thần thương hiệu trong từng khung hình.
+                </p>
+            </div>
+
+            <!-- Lưới 4 Thẻ Quy trình (2 cột x 2 hàng) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+                <!-- Bước 01 -->
+                <div class="group p-6 sm:p-8 rounded-3xl bg-white border border-brand-border shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-3xl sm:text-4xl font-black text-slate-300 group-hover:text-brand-accent transition-colors">01</span>
+                        <div class="w-10 h-10 rounded-2xl bg-brand-surface border border-brand-border flex items-center justify-center text-[#515154] group-hover:text-brand-accent group-hover:bg-blue-50 transition-colors">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-[#1d1d1f] mb-2">Tiếp nhận Brief & Định hình Concept</h3>
+                    <p class="text-sm text-[#6e6e73] leading-relaxed font-normal">
+                        Trao đổi mục tiêu chiến dịch, đối tượng khán giả, phân tích phong cách hình ảnh và thống nhất moodboard, visual tone.
+                    </p>
+                </div>
+
+                <!-- Bước 02 -->
+                <div class="group p-6 sm:p-8 rounded-3xl bg-white border border-brand-border shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-3xl sm:text-4xl font-black text-slate-300 group-hover:text-brand-accent transition-colors">02</span>
+                        <div class="w-10 h-10 rounded-2xl bg-brand-surface border border-brand-border flex items-center justify-center text-[#515154] group-hover:text-brand-accent group-hover:bg-blue-50 transition-colors">
+                            <i class="fa-solid fa-pen-nib"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-[#1d1d1f] mb-2">Xây dựng kịch bản & Chuẩn bị</h3>
+                    <p class="text-sm text-[#6e6e73] leading-relaxed font-normal">
+                        Lên storyboard chi tiết, kịch bản phân cảnh, chuẩn bị tài nguyên đồ họa (assets) hoặc kế hoạch quay và thu âm.
+                    </p>
+                </div>
+
+                <!-- Bước 03 -->
+                <div class="group p-6 sm:p-8 rounded-3xl bg-white border border-brand-border shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-3xl sm:text-4xl font-black text-slate-300 group-hover:text-brand-accent transition-colors">03</span>
+                        <div class="w-10 h-10 rounded-2xl bg-brand-surface border border-brand-border flex items-center justify-center text-[#515154] group-hover:text-brand-accent group-hover:bg-blue-50 transition-colors">
+                            <i class="fa-solid fa-film"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-[#1d1d1f] mb-2">Biên tập & Trau chuốt chi tiết</h3>
+                    <p class="text-sm text-[#6e6e73] leading-relaxed font-normal">
+                        Dựng thô (rough cut) định hình nhịp điệu, xử lý âm thanh/SFX, chỉnh màu (color grading) và chèn motion graphics/typography.
+                    </p>
+                </div>
+
+                <!-- Bước 04 -->
+                <div class="group p-6 sm:p-8 rounded-3xl bg-white border border-brand-border shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-3xl sm:text-4xl font-black text-slate-300 group-hover:text-brand-accent transition-colors">04</span>
+                        <div class="w-10 h-10 rounded-2xl bg-brand-surface border border-brand-border flex items-center justify-center text-[#515154] group-hover:text-brand-accent group-hover:bg-blue-50 transition-colors">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-[#1d1d1f] mb-2">Phản hồi & Bàn giao đa nền tảng</h3>
+                    <p class="text-sm text-[#6e6e73] leading-relaxed font-normal">
+                        Tiếp nhận phản hồi, chỉnh sửa hoàn thiện và xuất file tối ưu dung lượng, tỉ lệ khung hình (16:9, 9:16) sẵn sàng phát hành.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="scroll-mt-28 rounded-3xl bg-white p-8 sm:p-14 border border-brand-border text-center max-w-4xl mx-auto space-y-6 shadow-xl shadow-slate-200/50">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-accent">Bạn thấy tôi phù hợp?</span>
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-[#1d1d1f] tracking-tight">CÙNG HỢP TÁC NÀO!</h2>
+            <p class="text-sm sm:text-base text-[#6e6e73] max-w-xl mx-auto leading-relaxed">
+                Hãy gửi email hoặc nhắn trực tiếp qua Zalo. Minh sẽ phản hồi sớm nhất trong 24 giờ cùng đề xuất phương án và thời gian hoàn thành phù hợp.
+            </p>
+
+            <!-- Direct Email Box with Copy Button -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+                <div class="px-5 py-3 rounded-2xl bg-brand-surface border border-brand-border text-sm font-mono text-[#1d1d1f] font-medium select-all shadow-inner" id="email-address">
+                    hnhminh811forwork@gmail.com
+                </div>
+                <button id="copy-email-btn" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0071e3] text-white font-semibold text-xs uppercase tracking-wider hover:bg-[#0077ed] transition-all shadow-md active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span id="copy-text">Sao chép Email</span>
+                </button>
+            </div>
+
+            <!-- Social / Messaging Channels -->
+            <div class="flex flex-wrap items-center justify-center gap-6 pt-6 text-sm font-medium">
+                <!-- LinkedIn -->
+                <a href="https://www.linkedin.com/in/hnhminh811/" target="_blank" rel="noopener" 
+                   class="flex items-center gap-2 text-[#6e6e73] hover:text-[#0a66c2] transition-colors">
+                    <i class="fa-brands fa-linkedin text-[#0a66c2] text-lg"></i>
+                    <span>LinkedIn</span>
+                </a>
+
+                <!-- Facebook -->
+                <a href="https://www.facebook.com/hnhminh811/" target="_blank" rel="noopener" 
+                   class="flex items-center gap-2 text-[#6e6e73] hover:text-[#1877f2] transition-colors">
+                    <i class="fa-brands fa-facebook text-[#1877f2] text-lg"></i>
+                    <span>Facebook</span>
+                </a>
+
+                <!-- Zalo -->
+                <a href="https://zalo.me/0355748006" target="_blank" rel="noopener" 
+                   class="flex items-center gap-2 text-[#6e6e73] hover:text-[#0068ff] transition-colors">
+                    <svg class="w-5 h-5 fill-current text-[#0068FF]" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 4C12.95 4 4 12.51 4 23.01c0 5.67 2.61 10.74 6.78 14.28-.29 3.03-1.63 7.37-1.74 7.74-.19.64.44 1.18 1.01.86 3.99-2.22 8.3-4.63 9.4-5.26 1.48.25 3 .39 4.55.39 11.05 0 20-8.51 20-19.01S35.05 4 24 4zm-7.9 23.95h-4.32a1.08 1.08 0 0 1-1.08-1.08v-7.74c0-.6.48-1.08 1.08-1.08h4.32a1.08 1.08 0 0 1 1.08 1.08v7.74c0 .6-.48 1.08-1.08 1.08zm1.08-9.9h-6.48v1.08h6.48v-1.08zm16.74 9.9h-8.64a1.08 1.08 0 0 1-1.08-1.08v-7.74c0-.6.48-1.08 1.08-1.08h8.64a1.08 1.08 0 0 1 1.08 1.08v7.74c0 .6-.48 1.08-1.08 1.08zm-1.08-7.74h-6.48v5.58h6.48v-5.58z"/>
+                        <text x="24" y="28" font-family="Arial, sans-serif" font-weight="900" font-size="11" fill="white" text-anchor="middle">Zalo</text>
+                    </svg>
+                    <span>Zalo</span>
+                </a>
+
+                <!-- YouTube -->
+                <a href="https://www.youtube.com/@hnhminh811" target="_blank" rel="noopener" 
+                   class="flex items-center gap-2 text-[#6e6e73] hover:text-[#ff0000] transition-colors">
+                    <i class="fa-brands fa-youtube text-[#ff0000] text-lg"></i>
+                    <span>YouTube</span>
+                </a>
+
+                <!-- TikTok -->
+                <a href="https://www.tiktok.com/@hnhminh811" target="_blank" rel="noopener" 
+                   class="flex items-center gap-2 text-[#6e6e73] hover:text-black transition-colors">
+                    <i class="fa-brands fa-tiktok text-[#1d1d1f] text-lg"></i>
+                    <span>TikTok</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-border py-8 text-center text-xs text-[#86868b] relative z-10 bg-white">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 MINH. Toàn bộ hình ảnh và video thuộc quyền sở hữu của tác giả & đối tác.</p>
+            <p class="text-[11px] text-[#a1a1a6]">Được tạo bằng Google AI & Tailwind CSS</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Video Preview Modal -->
+    <div id="video-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md hidden items-center justify-center p-4 sm:p-6 transition-all">
+        <div class="bg-white border border-brand-border rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl relative transform transition-all">
+            
+            <!-- Modal Header -->
+            <div class="p-4 sm:px-6 sm:py-4 border-b border-brand-border flex items-center justify-between bg-[#fafafc]">
+                <div>
+                    <h3 id="modal-title" class="text-base sm:text-lg font-bold text-[#1d1d1f]">Tên dự án</h3>
+                    <p id="modal-client" class="text-xs text-brand-accent font-semibold">Khách hàng / Kênh</p>
+                </div>
+                <button id="close-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-[#515154] flex items-center justify-center text-sm transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Video Frame -->
+            <div class="aspect-video-box bg-black">
+                <iframe id="modal-iframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+
+            <!-- Modal Project Breakdown Details -->
+            <div class="p-6 sm:p-8 space-y-4 max-h-[35vh] overflow-y-auto">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#86868b] mb-1">Mô tả dự án</h4>
+                    <p id="modal-desc" class="text-xs sm:text-sm text-[#515154] leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-brand-border">
+                    <div>
+                        <span class="text-[11px] text-[#86868b] block font-medium">Vai trò đảm nhiệm:</span>
+                        <span id="modal-role" class="text-xs font-bold text-[#1d1d1f]"></span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-[#86868b] block font-medium">Phần mềm / Thiết bị sử dụng:</span>
+                        <span id="modal-tools" class="text-xs font-bold text-brand-accent"></span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Photo Album Lightbox (Trải nghiệm lướt nhiều ảnh tối giản kiểu Apple) -->
+    <div id="photo-lightbox" class="fixed inset-0 z-50 bg-[#111113]/95 backdrop-blur-xl hidden flex-col justify-between p-4 sm:p-6 select-none transition-all">
+        <!-- Top Bar -->
+        <div class="max-w-6xl w-full mx-auto flex items-center justify-between text-white z-10">
+            <div>
+                <h3 id="album-title" class="text-base sm:text-lg font-bold tracking-tight">Tên Album</h3>
+                <p id="album-subtitle" class="text-xs text-white/60">Danh mục</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="album-counter" class="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold tracking-wider">1 / 5</span>
+                <button id="close-album" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Center Stage: Ảnh chính + Nút lướt Trái/Phải -->
+        <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
+            <button id="album-prev" class="absolute left-2 sm:left-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-95">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <img id="album-main-img" src="" alt="Album Photo" class="max-h-[72vh] max-w-[88vw] object-contain rounded-xl shadow-2xl transition-opacity duration-200">
+
+            <button id="album-next" class="absolute right-2 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-95">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- Bottom Filmstrip: Dải ảnh thu nhỏ -->
+        <div id="album-thumbs" class="flex items-center justify-center gap-2.5 overflow-x-auto py-1 max-w-4xl mx-auto"></div>
+    </div>
+
+    <!-- Scripts for Interactivity -->
+    <script>
+        // 1. Hệ thống lọc 2 tầng: Video Production vs Photography
+        const mediaTabs = document.querySelectorAll('.media-tab');
+        const videoFilters = document.getElementById('video-filters');
+        const photoFilters = document.getElementById('photo-filters');
+        const projectCards = document.querySelectorAll('.project-card');
+        let currentMedia = 'video';
+
+        function applyFilters(mediaType, categoryFilter = 'all') {
+            projectCards.forEach(card => {
+                const cardMedia = card.getAttribute('data-media') || 'video';
+                const cardCategory = card.getAttribute('data-category');
+                
+                if (cardMedia === mediaType && (categoryFilter === 'all' || cardCategory === categoryFilter)) {
+                    card.classList.remove('hidden');
+                    card.style.display = 'flex';
+                } else {
+                    card.classList.add('hidden');
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Xử lý khi bấm nút chuyển Video / Photo
+        mediaTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                mediaTabs.forEach(t => {
+                    t.classList.remove('active', 'bg-white', 'text-[#1d1d1f]', 'shadow-sm');
+                    t.classList.add('text-[#6e6e73]');
+                });
+                tab.classList.add('active', 'bg-white', 'text-[#1d1d1f]', 'shadow-sm');
+                tab.classList.remove('text-[#6e6e73]');
+
+                currentMedia = tab.getAttribute('data-media');
+
+                if (currentMedia === 'video') {
+                    videoFilters.classList.remove('hidden');
+                    videoFilters.classList.add('flex');
+                    photoFilters.classList.add('hidden');
+                    photoFilters.classList.remove('flex');
+                    resetSubFilters(videoFilters);
+                } else {
+                    photoFilters.classList.remove('hidden');
+                    photoFilters.classList.add('flex');
+                    videoFilters.classList.add('hidden');
+                    videoFilters.classList.remove('flex');
+                    resetSubFilters(photoFilters);
+                }
+
+                applyFilters(currentMedia, 'all');
+            });
+        });
+
+        function resetSubFilters(container) {
+            const btns = container.querySelectorAll('.filter-btn');
+            btns.forEach((b, idx) => {
+                if (idx === 0) {
+                    b.classList.add('active', 'bg-[#1d1d1f]', 'text-white');
+                    b.classList.remove('bg-white', 'text-[#515154]');
+                } else {
+                    b.classList.remove('active', 'bg-[#1d1d1f]', 'text-white');
+                    b.classList.add('bg-white', 'text-[#515154]');
+                }
+            });
+        }
+
+        // Xử lý khi bấm các nút danh mục con
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const parent = btn.parentElement;
+                parent.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-[#1d1d1f]', 'text-white');
+                    b.classList.add('bg-white', 'text-[#515154]');
+                });
+                btn.classList.add('active', 'bg-[#1d1d1f]', 'text-white');
+                btn.classList.remove('bg-white', 'text-[#515154]');
+
+                const filterValue = btn.getAttribute('data-filter');
+                applyFilters(currentMedia, filterValue);
+            });
+        });
+
+        // 2A. Photo Album Lightbox (Lướt nhiều ảnh + Phím mũi tên + Thumbnail)
+        const photoLightbox = document.getElementById('photo-lightbox');
+        const closeAlbumBtn = document.getElementById('close-album');
+        const albumMainImg = document.getElementById('album-main-img');
+        const albumTitleEl = document.getElementById('album-title');
+        const albumSubtitleEl = document.getElementById('album-subtitle');
+        const albumCounterEl = document.getElementById('album-counter');
+        const albumThumbsEl = document.getElementById('album-thumbs');
+        const prevBtn = document.getElementById('album-prev');
+        const nextBtn = document.getElementById('album-next');
+
+        let currentAlbumImages = [];
+        let currentPhotoIndex = 0;
+
+        function renderAlbumPhoto(index) {
+            if (!currentAlbumImages.length) return;
+            currentPhotoIndex = (index + currentAlbumImages.length) % currentAlbumImages.length;
+            albumMainImg.src = currentAlbumImages[currentPhotoIndex];
+            albumCounterEl.textContent = `${currentPhotoIndex + 1} / ${currentAlbumImages.length}`;
+
+            Array.from(albumThumbsEl.children).forEach((thumb, idx) => {
+                if (idx === currentPhotoIndex) {
+                    thumb.classList.add('ring-2', 'ring-brand-accent', 'opacity-100', 'scale-105');
+                    thumb.classList.remove('opacity-50');
+                } else {
+                    thumb.classList.remove('ring-2', 'ring-brand-accent', 'opacity-100', 'scale-105');
+                    thumb.classList.add('opacity-50');
+                }
+            });
+        }
+
+        function openPhotoAlbum(card) {
+            const rawList = card.getAttribute('data-album') || '';
+            currentAlbumImages = rawList.split(',').map(s => s.trim()).filter(Boolean);
+            if (!currentAlbumImages.length) return;
+
+            albumTitleEl.textContent = card.getAttribute('data-title');
+            albumSubtitleEl.textContent = card.getAttribute('data-subtitle') || '';
+
+            albumThumbsEl.innerHTML = '';
+            currentAlbumImages.forEach((src, idx) => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = 'w-14 h-10 object-cover rounded-lg cursor-pointer transition-all opacity-50 hover:opacity-90 shrink-0';
+                img.addEventListener('click', () => renderAlbumPhoto(idx));
+                albumThumbsEl.appendChild(img);
+            });
+
+            renderAlbumPhoto(0);
+            photoLightbox.classList.remove('hidden');
+            photoLightbox.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePhotoAlbum() {
+            photoLightbox.classList.add('hidden');
+            photoLightbox.classList.remove('flex');
+            albumMainImg.src = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        prevBtn.addEventListener('click', () => renderAlbumPhoto(currentPhotoIndex - 1));
+        nextBtn.addEventListener('click', () => renderAlbumPhoto(currentPhotoIndex + 1));
+        closeAlbumBtn.addEventListener('click', closePhotoAlbum);
+        photoLightbox.addEventListener('click', (e) => {
+            if (e.target === photoLightbox) closePhotoAlbum();
+        });
+
+        // 2B. Video Lightbox Modal
+        const modal = document.getElementById('video-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalIframe = document.getElementById('modal-iframe');
+        const modalTitle = document.getElementById('modal-title');
+        const modalClient = document.getElementById('modal-client');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalRole = document.getElementById('modal-role');
+        const modalTools = document.getElementById('modal-tools');
+
+        projectCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const mediaType = card.getAttribute('data-media') || 'video';
+                if (mediaType === 'photo') {
+                    openPhotoAlbum(card);
+                    return;
+                }
+
+                const videoUrl = card.getAttribute('data-video');
+                modalTitle.textContent = card.getAttribute('data-title');
+                modalClient.textContent = card.getAttribute('data-client');
+                modalDesc.textContent = card.getAttribute('data-desc');
+                modalRole.textContent = card.getAttribute('data-role');
+                modalTools.textContent = card.getAttribute('data-tools');
+                modalIframe.src = videoUrl.includes('?') ? videoUrl + '&autoplay=1' : videoUrl + '?autoplay=1';
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalIframe.src = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Điều khiển bàn phím: ESC để đóng, Mũi tên Trái/Phải để lướt ảnh
+        document.addEventListener('keydown', (e) => {
+            if (!photoLightbox.classList.contains('hidden')) {
+                if (e.key === 'Escape') closePhotoAlbum();
+                if (e.key === 'ArrowLeft') renderAlbumPhoto(currentPhotoIndex - 1);
+                if (e.key === 'ArrowRight') renderAlbumPhoto(currentPhotoIndex + 1);
+            }
+            if (!modal.classList.contains('hidden') && e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 3. Copy Email functionality
+        const copyEmailBtn = document.getElementById('copy-email-btn');
+        const emailAddressEl = document.getElementById('email-address');
+        const copyTextEl = document.getElementById('copy-text');
+
+        copyEmailBtn.addEventListener('click', () => {
+            const emailText = emailAddressEl.innerText.trim();
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = emailText;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+
+            copyTextEl.textContent = "Đã sao chép!";
+            copyEmailBtn.classList.remove('bg-[#0071e3]');
+            copyEmailBtn.classList.add('bg-[#34c759]');
+            
+            setTimeout(() => {
+                copyTextEl.textContent = "Sao chép Email";
+                copyEmailBtn.classList.remove('bg-[#34c759]');
+                copyEmailBtn.classList.add('bg-[#0071e3]');
+            }, 2000);
+        });
+
+        // 4. Smooth Counter Animation for Metrics
+        const counters = document.querySelectorAll('.counter-number');
+        const duration = 1200;
+
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const startTime = performance.now();
+
+            const updateCount = (currentTime) => {
+                const elapsedTime = currentTime - startTime;
+                const progress = Math.min(elapsedTime / duration, 1);
+                
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                const currentVal = Math.floor(easeOut * target);
+
+                counter.innerText = currentVal;
+
+                if (progress < 1) {
+                    requestAnimationFrame(updateCount);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+
+            requestAnimationFrame(updateCount);
+        });
+
+        // 5. Hiệu ứng cuộn tới đâu xuất hiện tới đó (Apple Scroll Reveal)
+        document.addEventListener('DOMContentLoaded', () => {
+            const revealTargets = document.querySelectorAll(
+                'main > section, main > div, #about > div, #workflow .grid > div, footer'
+            );
+
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.12,
+                rootMargin: '0px 0px -40px 0px'
+            });
+
+            revealTargets.forEach((el, index) => {
+                if (index === 0) return;
+                el.classList.add('reveal-on-scroll');
+                revealObserver.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
